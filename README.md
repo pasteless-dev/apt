@@ -42,13 +42,16 @@ The site has the `.deb` files of all the releases. The script checks each one ag
 
 ## Set up (once)
 
-1. **Make the key.** Use a key for this purpose only. It has no passphrase, because it is a
-   secret of the workflow. It expires after two years:
+1. **Make the key.** Use a key for this purpose only, in a directory of its own, so that your
+   normal keyring is not touched. The key has no passphrase, because it is a secret of the
+   workflow. It expires after two years:
    ```
-   gpg --batch --passphrase '' --quick-generate-key 'Pasteless apt <admin@pasteless.dev>' ed25519 sign 2y
-   gpg --armor --export-secret-keys FINGERPRINT
+   K=$HOME/.gnupg-pasteless-apt
+   mkdir -m 700 "$K"
+   GNUPGHOME=$K gpg --batch --passphrase '' --quick-generate-key 'Pasteless apt <admin@pasteless.dev>' ed25519 sign 2y
+   GNUPGHOME=$K gpg --armor --export-secret-keys FINGERPRINT
    ```
-   Keep a copy of the secret key in a safe place, outside this repository.
+   Make the backup of the key (see "The backup of the key").
 2. **Make the environment.** In Settings, Environments, make `signing`. Allow only the branch `main`.
    Add the secret `GPG_PRIVATE_KEY` to it, with the output of the second command.
 3. **Make a token for the releases** (while `pasteless` is private). In your GitHub settings, Developer
@@ -68,31 +71,36 @@ The site has the `.deb` files of all the releases. The script checks each one ag
 ## The backup of the key
 
 The signing key must not exist only as a secret of GitHub, because GitHub does not show a secret
-again. The maintainer keeps a copy in `pass`, in the entry `code/pasteless/apt-signing-key`. The entry has
-a short header, then three blocks of text: the secret key, the public key and the revocation
-certificate. The revocation certificate has a colon before its first line, so an import does not
-use it by mistake.
+again. The maintainer keeps a copy in `pass`, in the entry `code/pasteless/apt-signing-key`. The
+entry has a short header, then three blocks of text: the secret key, the public key and the
+revocation certificate. The revocation certificate has a colon before its first line, so an import
+does not use it by mistake.
 
-Make the entry once, from the directory of the key (`GNUPGHOME`):
+In the commands below, `K` is the directory of the key. Each `gpg` command has `GNUPGHOME=$K` in
+front of it. Do not `export` it. The command `pass` also runs `gpg`, and it needs your normal
+keyring.
+
+Make the entry once. `K` is the directory where the key was made:
 
 ```
-fpr=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+K=$HOME/.gnupg-pasteless-apt
+fpr=$(GNUPGHOME=$K gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
 {
   printf 'Read the section "The backup of the key" of the README of the apt repository.\n\n'
-  gpg --armor --export-secret-keys "$fpr"
-  gpg --armor --export "$fpr"
-  cat "$GNUPGHOME/openpgp-revocs.d/$fpr.rev"
+  GNUPGHOME=$K gpg --armor --export-secret-keys "$fpr"
+  GNUPGHOME=$K gpg --armor --export "$fpr"
+  cat "$K/openpgp-revocs.d/$fpr.rev"
 } | pass insert -m code/pasteless/apt-signing-key
 ```
 
 ### Restore the key
 
-Use a new, empty directory for gpg. Do not use `~/.gnupg`.
+Use a new, empty directory for `K`. Do not use `~/.gnupg`.
 
 ```
-export GNUPGHOME=$(mktemp -d)
-pass show code/pasteless/apt-signing-key | gpg --import
-gpg --list-secret-keys --fingerprint
+K=$(mktemp -d)
+pass show code/pasteless/apt-signing-key | GNUPGHOME=$K gpg --import
+GNUPGHOME=$K gpg --list-secret-keys --fingerprint
 ```
 
 The fingerprint must be the one in the secret `GPG_PRIVATE_KEY` and in the key on the site.
@@ -100,18 +108,19 @@ The fingerprint must be the one in the secret `GPG_PRIVATE_KEY` and in the key o
 ### Renew the key before it expires
 
 1. Restore the key as above.
-2. Run `gpg --edit-key FINGERPRINT`, then `expire`, a new length, `save`. The fingerprint does
-   not change.
-3. Export the key again, and save it in `pass` as above:
-   `gpg --armor --export-secret-keys FINGERPRINT`.
-4. Replace the secret `GPG_PRIVATE_KEY` of the environment `signing` with that export.
+2. Run `GNUPGHOME=$K gpg --edit-key FINGERPRINT`, then `expire`, a new length, `save`. The
+   fingerprint does not change.
+3. Save the new export in `pass`, with the command of the entry above. It is the same command, and
+   `K` is the directory of the restored key.
+4. Replace the secret `GPG_PRIVATE_KEY` of the environment `signing` with the export:
+   `GNUPGHOME=$K gpg --armor --export-secret-keys FINGERPRINT`.
 5. Run the workflow "Publish". The site gets the new `pasteless.asc`.
 6. Tell the testers to download `pasteless.asc` again (the first command of "Install").
 
 ### The key is lost or stolen
 
-1. Restore the revocation certificate: take the third block of the entry, remove the colon at the
-   start of the line `:-----BEGIN PGP PUBLIC KEY BLOCK-----`, and import it with `gpg --import`.
+1. Restore the key as above. Take the third block of the entry, remove the colon at the start of
+   the line `:-----BEGIN PGP PUBLIC KEY BLOCK-----`, and import it with `GNUPGHOME=$K gpg --import`.
 2. Make a new key as in "Set up (once)". Replace the secret `GPG_PRIVATE_KEY`. Run the workflow.
 3. Tell the testers to download `pasteless.asc` again. Until they do, `apt update` fails for this
    repository, which is the safe result.
