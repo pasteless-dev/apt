@@ -16,8 +16,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     environment: signing # holds the secret GPG_PRIVATE_KEY, and needs an approval
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - name: import the signing key
@@ -30,6 +28,9 @@ jobs:
           [ -n "$fpr" ] || { echo "no secret key"; exit 1; }
           echo "KEY=$fpr" >> "$GITHUB_ENV"
       - name: build the repository
+        env:
+          # A token that reads the releases of pasteless, which is private for now.
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: ./build.sh site "$KEY"
       - uses: actions/upload-pages-artifact@v5
         with:

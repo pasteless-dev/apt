@@ -51,7 +51,12 @@ The site has the `.deb` files of all the releases. The script checks each one ag
    Keep a copy of the secret key in a safe place, outside this repository.
 2. **Make the environment.** In Settings, Environments, make `signing`. Add yourself as a required
    reviewer. Add the secret `GPG_PRIVATE_KEY` to it, with the output of the second command.
-3. **Turn on Pages.** In Settings, Pages, set the source to "GitHub Actions". Set the custom
+3. **Make a token for the releases** (while `pasteless` is private). In your GitHub settings, Developer
+   settings, make a fine-grained token. The owner is `pasteless-dev`, the only repository is
+   `pasteless`, and the only permission is "Contents: read-only". Add it to the environment
+   `signing` as the secret `RELEASES_TOKEN`. When `pasteless` is public, delete the secret and the
+   line `GH_TOKEN` in the workflow, and use `github.token`.
+4. **Turn on Pages.** In Settings, Pages, set the source to "GitHub Actions". Set the custom
    domain to `apt.pasteless.dev`, and turn on "Enforce HTTPS".
-4. **Add the DNS record.** `apt.pasteless.dev` is a `CNAME` to `pasteless-dev.github.io`.
-5. **Run the workflow** as in "Publish a release".
+5. **Add the DNS record.** `apt.pasteless.dev` is a `CNAME` to `pasteless-dev.github.io`.
+6. **Run the workflow** as in "Publish a release".
