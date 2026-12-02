@@ -8,10 +8,24 @@ This repository has no program code. It has the script that builds the repositor
 
 ## Install
 
-Run these commands once. They need `curl` and `sudo`.
+Run these commands once. They need `curl`, `gpg` and `sudo`.
+
+First, download the key and check its fingerprint:
 
 ```
 sudo curl -fsSL https://apt.pasteless.dev/pasteless.asc -o /usr/share/keyrings/pasteless.asc
+gpg --show-keys --fingerprint /usr/share/keyrings/pasteless.asc
+```
+
+The fingerprint must be this one:
+
+```
+4D3A 81DC 3AAB 7B86 04F7  2307 6F11 CD22 7778 6C71
+```
+
+If it is not, stop and delete the file. Then set up apt and install the package:
+
+```
 sudo tee /etc/apt/sources.list.d/pasteless.sources <<'EOT'
 Types: deb
 URIs: https://apt.pasteless.dev/
@@ -27,7 +41,7 @@ installs `pasteless` and `couldyou`, and it needs `bubblewrap`. The package is a
 pre-release: its terms are in `/usr/share/doc/pasteless/copyright`.
 
 When the signing key expires, `apt update` says that the signature is not valid. Then
-download `pasteless.asc` again with the first command.
+download `pasteless.asc` again with the first command, and check the fingerprint.
 
 ## Publish a release (for the maintainer)
 
