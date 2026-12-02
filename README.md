@@ -68,7 +68,7 @@ The site has the `.deb` files of all the releases. The script checks each one ag
 ## The backup of the key
 
 The signing key must not exist only as a secret of GitHub, because GitHub does not show a secret
-again. The maintainer keeps a copy in `pass`, in the entry `pasteless/apt-signing-key`. The entry has
+again. The maintainer keeps a copy in `pass`, in the entry `code/pasteless/apt-signing-key`. The entry has
 a short header, then three blocks of text: the secret key, the public key and the revocation
 certificate. The revocation certificate has a colon before its first line, so an import does not
 use it by mistake.
@@ -82,7 +82,7 @@ fpr=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
   gpg --armor --export-secret-keys "$fpr"
   gpg --armor --export "$fpr"
   cat "$GNUPGHOME/openpgp-revocs.d/$fpr.rev"
-} | pass insert -m pasteless/apt-signing-key
+} | pass insert -m code/pasteless/apt-signing-key
 ```
 
 ### Restore the key
@@ -91,7 +91,7 @@ Use a new, empty directory for gpg. Do not use `~/.gnupg`.
 
 ```
 export GNUPGHOME=$(mktemp -d)
-pass show pasteless/apt-signing-key | gpg --import
+pass show code/pasteless/apt-signing-key | gpg --import
 gpg --list-secret-keys --fingerprint
 ```
 
