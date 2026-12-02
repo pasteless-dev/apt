@@ -34,8 +34,10 @@ download `pasteless.asc` again with the first command.
 ## Publish a release (for the maintainer)
 
 1. In `pasteless`, push a tag `vX.Y.Z`. The workflow of that repository makes the release.
-2. Here, open Actions, choose "Publish", and run the workflow.
-3. Approve the run. It waits for the approval, because it uses the signing key.
+2. Its last step starts the workflow "Publish" here. You do nothing more.
+
+To run it by hand, for example after a failed run, open Actions here, choose "Publish", and click
+"Run workflow". Or run `gh workflow run publish.yml -R pasteless-dev/apt`.
 
 The site has the `.deb` files of all the releases. The script checks each one against
 `SHA256SUMS` before it builds the index.
@@ -49,14 +51,18 @@ The site has the `.deb` files of all the releases. The script checks each one ag
    gpg --armor --export-secret-keys FINGERPRINT
    ```
    Keep a copy of the secret key in a safe place, outside this repository.
-2. **Make the environment.** In Settings, Environments, make `signing`. Add yourself as a required
-   reviewer. Add the secret `GPG_PRIVATE_KEY` to it, with the output of the second command.
+2. **Make the environment.** In Settings, Environments, make `signing`. Allow only the branch `main`.
+   Add the secret `GPG_PRIVATE_KEY` to it, with the output of the second command.
 3. **Make a token for the releases** (while `pasteless` is private). In your GitHub settings, Developer
    settings, make a fine-grained token. The owner is `pasteless-dev`, the only repository is
    `pasteless`, and the only permission is "Contents: read-only". Add it to the environment
    `signing` as the secret `RELEASES_TOKEN`. When `pasteless` is public, delete the secret and the
    line `GH_TOKEN` in the workflow, and use `github.token`.
-4. **Turn on Pages.** In Settings, Pages, set the source to "GitHub Actions". Set the custom
+4. **Make the token that starts the workflow.** In `pasteless`, add the secret `APT_TRIGGER_TOKEN`. It is a
+   fine-grained token, with the owner `pasteless-dev`, the only repository `apt`, and the only
+   permission "Actions: read and write". It expires: make a new one before that date. When it
+   has expired, the release works and its last step fails. Then run the workflow by hand.
+5. **Turn on Pages.** In Settings, Pages, set the source to "GitHub Actions". Set the custom
    domain to `apt.pasteless.dev`, and turn on "Enforce HTTPS".
-5. **Add the DNS record.** `apt.pasteless.dev` is a `CNAME` to `pasteless-dev.github.io`.
-6. **Run the workflow** as in "Publish a release".
+6. **Add the DNS record.** `apt.pasteless.dev` is a `CNAME` to `pasteless-dev.github.io`.
+7. **Run the workflow** as in "Publish a release".

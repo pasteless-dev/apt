@@ -1,7 +1,6 @@
 name: Publish
 
-# Run it by hand after a release of pasteless. The job waits for the approval of
-# the owner, because it uses the signing key (ADR 0034).
+# The release workflow of pasteless starts it (ADR 0035 of that repository). It can run by hand too.
 on:
   workflow_dispatch:
 
@@ -15,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment: signing # holds the secret GPG_PRIVATE_KEY, and needs an approval
+    environment: signing # holds the secrets, and allows only the branch main
     steps:
       - uses: actions/checkout@v7
       - name: import the signing key
