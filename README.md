@@ -1,9 +1,7 @@
 # apt
 
 The apt repository of Pasteless, for Debian and systems that use Debian packages.
-It is at `https://apt.pasteless.dev/`. The packages come from the releases of
-[pasteless](https://github.com/pasteless-dev/pasteless). The decision is ADR 0034 in that
-repository.
+It is at `https://apt.pasteless.dev/`. The packages come from the releases of Pasteless.
 
 This repository has no program code. It has the script that builds the repository
 (`build.sh`) and the workflow that signs it and publishes it (`.github/workflows/publish.yml`).

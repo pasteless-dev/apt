@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the signed apt repository (ADR 0034 of the pasteless repository).
+# Build the signed apt repository.
 #
 # Usage: build.sh SITE KEY
 #

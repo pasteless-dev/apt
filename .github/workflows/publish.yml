@@ -1,6 +1,6 @@
 name: Publish
 
-# The release workflow of pasteless starts it (ADR 0035 of that repository). It can run by hand too.
+# The release workflow of pasteless starts it. It can run by hand too.
 on:
   workflow_dispatch:
 
