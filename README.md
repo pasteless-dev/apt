@@ -64,3 +64,54 @@ The site has the `.deb` files of all the releases. The script checks each one ag
    domain to `apt.pasteless.dev`, and turn on "Enforce HTTPS".
 6. **Add the DNS record.** `apt.pasteless.dev` is a `CNAME` to `pasteless-dev.github.io`.
 7. **Run the workflow** as in "Publish a release".
+
+## The backup of the key
+
+The signing key must not exist only as a secret of GitHub, because GitHub does not show a secret
+again. The maintainer keeps a copy in `pass`, in the entry `pasteless/apt-signing-key`. The entry has
+a short header, then three blocks of text: the secret key, the public key and the revocation
+certificate. The revocation certificate has a colon before its first line, so an import does not
+use it by mistake.
+
+Make the entry once, from the directory of the key (`GNUPGHOME`):
+
+```
+fpr=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+{
+  printf 'Read the section "The backup of the key" of the README of the apt repository.\n\n'
+  gpg --armor --export-secret-keys "$fpr"
+  gpg --armor --export "$fpr"
+  cat "$GNUPGHOME/openpgp-revocs.d/$fpr.rev"
+} | pass insert -m pasteless/apt-signing-key
+```
+
+### Restore the key
+
+Use a new, empty directory for gpg. Do not use `~/.gnupg`.
+
+```
+export GNUPGHOME=$(mktemp -d)
+pass show pasteless/apt-signing-key | gpg --import
+gpg --list-secret-keys --fingerprint
+```
+
+The fingerprint must be the one in the secret `GPG_PRIVATE_KEY` and in the key on the site.
+
+### Renew the key before it expires
+
+1. Restore the key as above.
+2. Run `gpg --edit-key FINGERPRINT`, then `expire`, a new length, `save`. The fingerprint does
+   not change.
+3. Export the key again, and save it in `pass` as above:
+   `gpg --armor --export-secret-keys FINGERPRINT`.
+4. Replace the secret `GPG_PRIVATE_KEY` of the environment `signing` with that export.
+5. Run the workflow "Publish". The site gets the new `pasteless.asc`.
+6. Tell the testers to download `pasteless.asc` again (the first command of "Install").
+
+### The key is lost or stolen
+
+1. Restore the revocation certificate: take the third block of the entry, remove the colon at the
+   start of the line `:-----BEGIN PGP PUBLIC KEY BLOCK-----`, and import it with `gpg --import`.
+2. Make a new key as in "Set up (once)". Replace the secret `GPG_PRIVATE_KEY`. Run the workflow.
+3. Tell the testers to download `pasteless.asc` again. Until they do, `apt update` fails for this
+   repository, which is the safe result.
