@@ -27,6 +27,8 @@ jobs:
           fpr=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
           [ -n "$fpr" ] || { echo "no secret key"; exit 1; }
           echo "KEY=$fpr" >> "$GITHUB_ENV"
+      - name: install apt-utils
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends apt-utils
       - name: build the repository
         env:
           # A token that reads the releases of pasteless, which is private for now.
