@@ -8,7 +8,7 @@
 To run it by hand, for example after a failed run, open Actions here, choose "Publish", and click
 "Run workflow". Or run `gh workflow run publish.yml -R pasteless-dev/apt`.
 
-The site has the `.deb` files of all the releases. The script checks each one against
+The site has the `.deb` files of the newest 10 releases. A release adds about 13 MB, and a Pages site is limited to about 1 GB, so the script takes the newest 10 (`--limit` in `build.sh`). The older files stay on the releases of `pasteless`. The script checks each one against
 `SHA256SUMS` before it builds the index.
 
 ## Set up (once)
