@@ -26,12 +26,7 @@ The fingerprint must be this one (if not, stop and delete the file)
 Then set up apt and install the package:
 
 ```
-sudo tee /etc/apt/sources.list.d/pasteless.sources <<'EOT'
-Types: deb
-URIs: https://apt.pasteless.dev/
-Suites: ./
-Signed-By: /usr/share/keyrings/pasteless.asc
-EOT
+echo 'deb [signed-by=/usr/share/keyrings/pasteless.asc] https://apt.pasteless.dev/ ./' | sudo tee /etc/apt/sources.list.d/pasteless.list
 sudo apt update
 sudo apt install pasteless
 ```
