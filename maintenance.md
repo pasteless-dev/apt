@@ -85,13 +85,15 @@ The fingerprint must be the one in the secret `GPG_PRIVATE_KEY` and in the key o
    `K` is the directory of the restored key.
 4. Replace the secret `GPG_PRIVATE_KEY` of the environment `signing` with the export:
    `GNUPGHOME=$K gpg --armor --export-secret-keys FINGERPRINT`.
-5. Run the workflow "Publish". The site gets the new `pasteless.asc`.
-6. Tell the testers to download `pasteless.asc` again (the first command of "Install").
+5. Run the workflow "Publish". The site gets the new `pasteless.asc`, and a new version of the
+   package `pasteless-keyring` (its version is the expiry date of the key). Users get the key with
+   `apt upgrade`, as long as the old key had not expired yet. Renew early.
 
 ### The key is lost or stolen
 
 1. Restore the key as above. Take the third block of the entry, remove the colon at the start of
    the line `:-----BEGIN PGP PUBLIC KEY BLOCK-----`, and import it with `GNUPGHOME=$K gpg --import`.
 2. Make a new key as in "Set up (once)". Replace the secret `GPG_PRIVATE_KEY`. Run the workflow.
-3. Tell the testers to download `pasteless.asc` again. Until they do, `apt update` fails for this
+3. Tell the users to download `pasteless.asc` again, because `pasteless-keyring` cannot update the key
+   (the old key is not trusted). Until they do, `apt update` fails for this
    repository, which is the safe result.

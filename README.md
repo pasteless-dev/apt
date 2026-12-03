@@ -28,5 +28,8 @@ Then set up apt and install the package:
 ```
 echo 'deb [signed-by=/usr/share/keyrings/pasteless.asc] https://apt.pasteless.dev/ ./' | sudo tee /etc/apt/sources.list.d/pasteless.list
 sudo apt update
-sudo apt install pasteless
+sudo apt install pasteless-keyring pasteless
 ```
+
+The package `pasteless-keyring` replaces the key you downloaded and owns that file. When the signing
+key is renewed, `apt upgrade` installs the new one, and you do nothing.

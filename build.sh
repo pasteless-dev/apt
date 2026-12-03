@@ -24,6 +24,28 @@ for tag in $(gh release list -R "$repo" --limit 100 --json tagName --jq '.[].tag
 done
 ls "$site"/*.deb >/dev/null # at least one release
 
+# The package pasteless-keyring has the public key. Its version is the date
+# when the key expires (the date of its creation if it never expires), so a
+# renewed key makes a newer version, and apt upgrade installs it.
+stamp=$(gpg --list-keys --with-colons "$key" | awk -F: '/^pub/ {print ($7 != "" ? $7 : $6); exit}')
+version=$(date -u -d "@$stamp" +%Y%m%d)
+pkg=$tmp/pasteless-keyring
+mkdir -p "$pkg/DEBIAN" "$pkg/usr/share/keyrings"
+gpg --armor --export "$key" >"$pkg/usr/share/keyrings/pasteless.asc"
+chmod 755 "$pkg" "$pkg/DEBIAN" "$pkg/usr" "$pkg/usr/share" "$pkg/usr/share/keyrings"
+chmod 644 "$pkg/usr/share/keyrings/pasteless.asc"
+cat >"$pkg/DEBIAN/control" <<EOF
+Package: pasteless-keyring
+Version: $version
+Architecture: all
+Maintainer: Pasteless <admin@pasteless.dev>
+Section: misc
+Priority: optional
+Description: signing key of the Pasteless apt repository
+ The public key that apt uses to check the packages of apt.pasteless.dev.
+EOF
+dpkg-deb --root-owner-group --build "$pkg" "$site/pasteless-keyring_${version}_all.deb"
+
 cp "$(dirname "$0")/index.html" "$site/"
 cd "$site"
 apt-ftparchive packages . >Packages
