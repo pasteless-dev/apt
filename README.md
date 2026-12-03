@@ -1,6 +1,6 @@
 # apt
 
-Repository of Pasteless, for Debian and systems that use Debian packages.
+For Debian and systems that use Debian packages.
 It is at [apt.pasteless.dev](https://apt.pasteless.dev/). The packages
 come from the releases of Pasteless.
 
