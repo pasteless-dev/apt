@@ -1,7 +1,7 @@
 # apt
 
 Apt repository of Pasteless, for Debian and systems that use Debian
-packages. It is at `https://apt.pasteless.dev/`. The packages come from
+packages. It is at [apt.pasteless.dev](https://apt.pasteless.dev/). The packages come from
 the releases of Pasteless.
 
 This repository has no program code. It has the script that builds the
