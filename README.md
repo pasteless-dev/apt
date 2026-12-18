@@ -32,5 +32,5 @@ sudo apt install pasteless pasteless-keyring
 ```
 
 The package `pasteless-keyring` is optional. It takes care of updating the
-reporitory key fingerprint when it is renewed, reducing maintenance on
+repository key fingerprint when it is renewed, reducing maintenance on
 your end.
